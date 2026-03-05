@@ -10,7 +10,7 @@ from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_requir
 app = Flask("__name__")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///blog_database.db"
-app.config["JWT_SECRET_KEY"] = "testtestest"  # Change this!
+app.config["JWT_SECRET_KEY"] = "testtestest" 
 jwt = JWTManager(app)
 
 db = SQLAlchemy()
@@ -39,7 +39,7 @@ class todo(db.Model):
     
     def to_dict(self):
         return{
-            "id": self.specific_id,
+            "id": self.id,
             "title": self.title,
             "description": self.description
         }
@@ -60,7 +60,7 @@ def register():
         db.session.add(new_person)
         db.session.commit()
         
-        access_token = create_access_token(identity=data["email"])
+        access_token = create_access_token(identity=new_person.id)
         
         return jsonify(access_token=access_token), 200
         
@@ -81,7 +81,7 @@ def login():
         
             return jsonify(access_token=access_token), 200
         else:
-            return jsonify({"error": "worng password"}), 401
+            return jsonify({"error": "wrong password"}), 401
     else:
         return jsonify({"error": "user not found"}), 404
 
@@ -92,9 +92,7 @@ def create_todo():
     data = request.get_json()
     current_user_id = get_jwt_identity()
     
-    count= todo.query.filter_by(user_id=user).count()
-    
-    new_todo = todo(user_id=current_user_id, title=data["title"], description=data["description"])
+    new_todo = todo(users_id=current_user_id, title=data["title"], description=data["description"])
     
     db.session.add(new_todo)
     db.session.commit()
@@ -122,7 +120,7 @@ def update_todo(todo_id):
     
 
 @app.route("/todos/<int:todo_id>", methods=["DELETE"])
-@jwt_required
+@jwt_required()
 def delete_todo(todo_id):
     current_todo = todo.query.get(todo_id)
     
@@ -133,6 +131,6 @@ def delete_todo(todo_id):
         db.session.delete(current_todo)
         db.session.commit()
         
-        return 204
+        return "", 204
     else:
         return jsonify({"Error": "Forbidden"}), 403
