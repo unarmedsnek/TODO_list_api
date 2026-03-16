@@ -1,11 +1,14 @@
-from sqlalchemy import Column, Integer, String, DateTime
-from datetime import datetime
+import sqlalchemy.orm
 from flask import Flask, jsonify, request
+from flask_jwt_extended import (
+    JWTManager,
+    create_access_token,
+    get_jwt_identity,
+    jwt_required,
+)
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import ForeignKey, relationship
-from werkzeug.security import generate_password_hash, check_password_hash
-from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required, JWTManager
-
+from sqlalchemy import Column, ForeignKey, Integer, String
+from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask("__name__")
 
@@ -22,7 +25,7 @@ class users(db.Model):
     email = Column(String, nullable=False)
     password = Column(String, nullable=False)
     
-    todos = relationship("todo", backref="users_id")
+    todos = sqlalchemy.orm.relationship("todo", backref="users_id")
     
     def to_dict(self):
         return{
